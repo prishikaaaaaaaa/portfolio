@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { GLTFLoader } from "../loader/gltf.js";
 import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 
 // Landing diorama, rebuilt in 3D from the reference render: a mossy island on

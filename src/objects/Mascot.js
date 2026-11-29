@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { MeshSurfaceSampler } from "three/examples/jsm/math/MeshSurfaceSampler.js";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { GLTFLoader } from "../loader/gltf.js";
 import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 import { Mountains } from "./Mountains.js";
 import { makeGlowGlass } from "../world/glowGlass.js";

@@ -4,7 +4,7 @@ import "./workfolio.css";
 import { createLightbox } from "../ui/lightbox.js";
 import * as THREE from "three";
 import { cloudTexture } from "../world/cloudTexture.js";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { GLTFLoader } from "../loader/gltf.js";
 import { EffectComposer, RenderPass, EffectPass, BloomEffect, VignetteEffect, NoiseEffect, BlendFunction } from "postprocessing";
 import { WORKFOLIO } from "../config.js";
 import { PERF } from "../perf.js";

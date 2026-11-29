@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { MeshSurfaceSampler } from "three/examples/jsm/math/MeshSurfaceSampler.js";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { GLTFLoader } from "../loader/gltf.js";
 import { PALETTE } from "../config.js";
 import { PERF } from "../perf.js";
 

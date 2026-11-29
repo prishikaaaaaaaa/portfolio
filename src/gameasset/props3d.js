@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { GLTFLoader } from "../loader/gltf.js";
 
 // The props as real 3D models. One transparent WebGL canvas covers the
 // window; each prop is drawn into the rectangle of its own tile (scissored
