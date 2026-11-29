@@ -16,9 +16,18 @@ function sharedDraco() {
   return draco;
 }
 
+// bump when the model files change, so browsers (iPhones especially) fetch
+// the new files instead of reusing old cached copies
+const MODELS_VERSION = "3";
+
 export class GLTFLoader extends BaseGLTFLoader {
   constructor(manager) {
     super(manager);
     this.setDRACOLoader(sharedDraco());
+  }
+
+  load(url, onLoad, onProgress, onError) {
+    const v = /^(blob:|data:)/.test(url) ? url : url + (url.includes("?") ? "&" : "?") + "v=" + MODELS_VERSION;
+    return super.load(v, onLoad, onProgress, onError);
   }
 }
