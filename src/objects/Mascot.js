@@ -21,7 +21,7 @@ const GHOST_SPOTS = [
   { x: 1.95, z: -0.95, k: 0.56 },
   { x: 3.05, z: -1.75, k: 0.33 },
 ];
-const REFLECT_RES = 0.5; // the river mirror renders at half the screen resolution
+const REFLECT_RES = PERF.reflectRes; // the river mirror renders at a fraction of the screen resolution
 
 export class Mascot {
   constructor() {

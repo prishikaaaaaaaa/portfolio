@@ -9,7 +9,7 @@ import { GROUND_GLSL } from "./Terrain.js";
 // picks up a warm pool of their light.
 export class Grass {
   constructor() {
-    const N = PERF.tier === "low" ? 16000 : PERF.tier === "mid" ? 34000 : 56000;
+    const N = PERF.mobile ? 11000 : PERF.tier === "low" ? 16000 : PERF.tier === "mid" ? 34000 : 56000;
 
     // one blade: a tapered strip in 3 segments (local x across, y up 0..1)
     const seg = 3;

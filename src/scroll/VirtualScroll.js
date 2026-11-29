@@ -54,13 +54,14 @@ export class VirtualScroll {
       // flick doesn't throw you through a whole section
       touchMultiplier: 0.46,
       wheelMultiplier: 0.83, // mouse wheel / trackpad: each notch moves a little less
-      syncTouchLerp: 0.06,
+      syncTouchLerp: 0.09, // follows the finger closely (less floaty lag)
       infinite: true, // seamless loop: past the end wraps back to the start
     });
 
     this._prevP = 0;
     this._target = 0; // where the scroll says the story is; progress glides to it
     this._lastT = 0;
+    this._touch = window.matchMedia("(hover: none)").matches; // touch screens: Lenis already glides
 
     this.lenis.on("scroll", (e) => {
       const max = this.lenis.limit || 1;
@@ -118,7 +119,7 @@ export class VirtualScroll {
     // stays fluid even when scroll input arrives in uneven bursts
     const dt = this._lastT ? Math.min(0.1, (time - this._lastT) / 1000) : 0.016;
     this._lastT = time;
-    this.progress += (this._target - this.progress) * (1 - Math.exp(-dt * 7));
+    this.progress += (this._target - this.progress) * (1 - Math.exp(-dt * (this._touch ? 12 : 7)));
     if (Math.abs(this._target - this.progress) < 1e-6) this.progress = this._target;
   }
 }

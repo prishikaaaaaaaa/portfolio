@@ -19,7 +19,11 @@ const d = detect();
 
 export const PERF = {
   ...d,
-  dprCap: d.mobile ? 1.5 : 2,
+  // phones render a little under their full sharpness (the overlay text stays
+  // crisp, it's HTML); main.js lowers it further on the fly if frames drop
+  dprCap: d.mobile ? 1.25 : 2,
+  dprMin: d.mobile ? 0.9 : 1,
+  reflectRes: d.mobile ? 0.3 : 0.5,
   shardCount: d.tier === "low" ? 20 : d.tier === "mid" ? 34 : 46,
   dustCount: d.tier === "low" ? 700 : d.tier === "mid" ? 1200 : 1800,
   pointCount: d.tier === "low" ? 2800 : d.tier === "mid" ? 4500 : 6500,

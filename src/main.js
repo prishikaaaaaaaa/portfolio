@@ -148,7 +148,7 @@ const bubbleLabels = new BubbleLabels();
 const hintEl = document.createElement("div");
 hintEl.className = "explore-hint";
 const touchOnly = window.matchMedia("(hover: none)").matches;
-hintEl.innerHTML = `<span class="explore-hint__txt">${touchOnly ? "Tap a pebble · tap again to open" : "Hover around to find more"}</span>`;
+hintEl.innerHTML = `<span class="explore-hint__txt">${touchOnly ? "Tap a pebble" : "Hover around to find more"}</span>`;
 document.body.appendChild(hintEl);
 let hintShown = false;
 // the warm dive light is fully gone by here: bubble names only after this
@@ -255,10 +255,37 @@ let started = false;
 let lastP = 0;
 let flashStart = -10; // seconds; drives the loop-seam white dissolve
 
+// Keep the frame rate up on weaker phones/laptops: watch how long frames take
+// and, if they're slow, render at a slightly lower resolution (and back up
+// when there's headroom). Starts after the first seconds (loading is jerky).
+const dyn = { dpr: renderer.getPixelRatio(), max: renderer.getPixelRatio(), min: Math.min(renderer.getPixelRatio(), PERF.dprMin), acc: 0, n: 0, lastT: 0 };
+function adaptResolution(time, elapsed) {
+  const ft = dyn.lastT ? time - dyn.lastT : 0;
+  dyn.lastT = time;
+  if (elapsed < 5 || document.hidden || ft <= 0 || ft > 250) return;
+  dyn.acc += ft; dyn.n++;
+  if (dyn.n < 40) return;
+  const avg = dyn.acc / dyn.n;
+  dyn.acc = dyn.n = 0;
+  let next = dyn.dpr;
+  if (avg > 21 && dyn.dpr > dyn.min) next = Math.max(dyn.min, dyn.dpr - 0.15);      // under ~48 fps
+  else if (avg < 12 && dyn.dpr < dyn.max) next = Math.min(dyn.max, dyn.dpr + 0.1); // lots of headroom
+  if (Math.abs(next - dyn.dpr) > 0.001) {
+    dyn.dpr = next;
+    renderer.setPixelRatio(next);
+    composer.setSize(window.innerWidth, window.innerHeight);
+  }
+}
+
+let lastFrameT = 0;
 function frame(time) {
   requestAnimationFrame(frame);
   const elapsed = clock.getElapsedTime();
   const dt = clock.getDelta();
+  // real time since the last frame (s), for frame-rate independent easing
+  const fdt = lastFrameT ? Math.min(0.1, (time - lastFrameT) / 1000) : 1 / 60;
+  lastFrameT = time;
+  adaptResolution(time, elapsed);
 
   vscroll.raf(time);
   const p = vscroll.progress;
@@ -317,12 +344,14 @@ function frame(time) {
     look.yaw = 0; look.vel = 0; look.off = 0; look.pitch = 0;
   }
   const wrapped = Math.abs(p - lastP) > 0.4;
-  camera.position.lerp(_camPos, wrapped ? 1 : PERF.cameraEase);
+  // same feel as before at 60 fps, but no extra sluggishness when frames drop
+  const camEase = 1 - Math.pow(1 - PERF.cameraEase, fdt * 60);
+  camera.position.lerp(_camPos, wrapped ? 1 : camEase);
   camera.lookAt(_camTarget);
   camera.updateMatrixWorld(); // fresh for this frame's hover raycast + card placement
   lastP = p;
   if (Math.abs(camera.fov - fov) > 0.01) {
-    camera.fov += (fov - camera.fov) * 0.1;
+    camera.fov += (fov - camera.fov) * (1 - Math.pow(0.9, fdt * 60));
     camera.updateProjectionMatrix();
   }
 
