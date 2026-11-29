@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1a33" />
+    <title>PORTFOLIO — Prishika Anikesh</title>
+    <meta name="description" content="A scroll-driven WebGL portfolio." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=Press+Start+2P&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <!-- WebGL canvas target -->
+    <div id="app">
+      <canvas id="scene"></canvas>
+    </div>
+
+    <!-- Film grain / scanline overlay (CSS, on top of canvas) -->
+    <div class="grain" aria-hidden="true"></div>
+    <div class="vignette" aria-hidden="true"></div>
+
+    <!-- Bright whiteout veil: opaque at the loop seam (start & end) so the
+         infinite scroll cycles invisibly -->
+    <div class="veil" id="veil" aria-hidden="true"></div>
+    <!-- Warm glow the camera passes through when it dives into the big creature -->
+    <div class="glowveil" id="glowveil" aria-hidden="true"></div>
+
+    <!-- HUD overlay (built in src/ui/hud.js) -->
+    <div id="hud" class="hud"></div>
+
+    <!-- Preloader -->
+    <div id="preloader" class="preloader">
+      <div class="preloader__mark">PORTFOLIO</div>
+      <div class="preloader__line"><span id="preloader-line"></span></div>
+      <div class="preloader__pct"><span id="preloader-pct">0</span>%</div>
+    </div>
+
+    <!-- Scroll length driver: a tall invisible element gives us native scroll range -->
+    <div id="scroll-length" aria-hidden="true"></div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

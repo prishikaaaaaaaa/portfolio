@@ -1,0 +1,304 @@
+/* ============================================================
+   Workfolio — three floating islands in the night sky.
+   Builds on the Work Experience page's shared HUD + warm veil.
+   ============================================================ */
+
+#wf-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
+
+/* loading line (pixel font, warm), shown under the veil */
+.wf-loading {
+  position: fixed; left: 50%; bottom: 18vh; z-index: 21; transform: translateX(-50%);
+  font-family: var(--font-mono); font-weight: 500; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: #6b3c14; white-space: nowrap; pointer-events: none;
+  transition: opacity 0.6s var(--ease);
+}
+.wf-loading.hide { opacity: 0; }
+
+/* island cards: same look as the passage bubble cards */
+.wfcard {
+  position: fixed; z-index: 6;
+  width: min(320px, 80vw);
+  padding: 15px 18px 16px;
+  border-radius: 14px;
+  --tc: #ffcf8f; /* the island's colour (set per card) */
+  background: linear-gradient(160deg, color-mix(in srgb, var(--tc) 16%, rgba(8, 12, 28, 0.7)), rgba(8, 12, 28, 0.66) 70%);
+  border: 1px solid color-mix(in srgb, var(--tc) 45%, transparent);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4), 0 0 34px color-mix(in srgb, var(--tc) 26%, transparent);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, calc(-100% - 4px)) scale(0.96);
+  transform-origin: 50% 100%;
+  transition: opacity 0.45s var(--ease), transform 0.55s var(--ease);
+}
+.wfcard.show { opacity: 1; transform: translate(-50%, calc(-100% - 14px)) scale(1); }
+.wfcard__k { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--glow); margin-bottom: 8px; }
+.wfcard__t {
+  font-family: var(--font-mono); font-weight: 600;
+  font-size: 16px; line-height: 1.35; letter-spacing: 0.02em; color: var(--tc); margin-bottom: 6px;
+  text-shadow: 0 0 12px color-mix(in srgb, var(--tc) 35%, transparent);
+}
+.wfcard__c { font-size: 12px; color: color-mix(in srgb, var(--tc) 45%, #e9eef5); margin-bottom: 10px; }
+.wfcard__l { font-size: 12.5px; line-height: 1.6; color: rgba(233, 238, 245, 0.84); }
+.wfcard__cta { margin-top: 10px; font-size: 10.5px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--tc); }
+.wfcard__out { display: none; color: var(--ice-mute); }
+.wfcard.focused .wfcard__in { display: none; }
+.wfcard.focused .wfcard__out { display: inline; }
+
+/* while an island is up close, the HUD hint steps aside */
+.wf-focused .xp-hint { opacity: 0; }
+
+/* ---------- the work panel: that chapter's portfolio, on the right ---------- */
+.wf-panel {
+  --glow: #ff9a4a;
+  position: fixed; z-index: 7;
+  top: calc(var(--gutter) + 64px); bottom: calc(var(--gutter) + 44px); right: var(--gutter);
+  width: min(54vw, 880px);
+  display: flex; flex-direction: column;
+  border-radius: 16px;
+  background: linear-gradient(170deg, color-mix(in srgb, var(--tc) 9%, rgba(8, 12, 28, 0.7)), rgba(8, 12, 28, 0.66) 45%);
+  border: 1px solid color-mix(in srgb, var(--tc) 30%, transparent);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5), 0 0 60px color-mix(in srgb, var(--tc) 16%, transparent);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  opacity: 0; transform: translateX(40px); pointer-events: none;
+  transition: opacity 0.6s var(--ease), transform 0.8s var(--ease);
+}
+.wf-panel { --tc: #ffcf8f; } /* island colour, set per island in JS */
+.wf-panel.short { bottom: auto; }
+.wf-panel.open { opacity: 1; transform: none; pointer-events: auto; transition-delay: 0.25s; }
+.wf-panel__back {
+  align-self: flex-start; margin: 18px 0 0 26px; padding: 7px 12px; /* same left edge as the content */
+  font-family: var(--font-mono); font-size: var(--hud-fs); letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--ice-dim); background: rgba(8, 12, 28, 0.5);
+  border: 1px solid color-mix(in srgb, var(--tc) 25%, transparent); border-radius: 999px; cursor: pointer;
+  transition: color 0.3s, border-color 0.3s;
+}
+.wf-panel__back:hover, .wf-panel__back:focus-visible { color: var(--tc); border-color: color-mix(in srgb, var(--tc) 65%, transparent); outline: none; }
+.wf-panel__body {
+  flex: 1; overflow-y: auto; overscroll-behavior: contain;
+  padding: 18px 26px 30px;
+  scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--tc) 40%, transparent) transparent;
+}
+.wf-panel__body::-webkit-scrollbar { width: 6px; }
+.wf-panel__body::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--tc) 40%, transparent); border-radius: 3px; }
+
+.wf-panel__head { padding: 6px 0 22px; border-bottom: 1px solid color-mix(in srgb, var(--tc) 20%, transparent); margin-bottom: 8px; }
+.wf-panel__k { font-size: 10.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--glow); margin-bottom: 12px; }
+.wf-panel__t {
+  margin: 0 0 14px;
+  font-family: var(--font-mono); font-weight: 600; letter-spacing: 0.06em;
+  font-size: clamp(20px, 2vw, 30px); line-height: 1.25; color: var(--tc); text-transform: uppercase;
+  text-shadow: 0 0 16px color-mix(in srgb, var(--tc) 35%, transparent);
+}
+/* the intro runs the full width of the images below it, edge to edge */
+.wf-panel__intro {
+  margin: 0; font-size: 13px; line-height: 1.75; color: rgba(233, 238, 245, 0.84);
+  text-align: justify; text-align-last: left; hyphens: auto;
+}
+.wf-panel__intro b { color: var(--tc); font-weight: 500; }
+
+.wf-sec { margin-top: 26px; display: flex; flex-direction: column; gap: 12px; }
+.wf-sec__t {
+  display: flex; align-items: center; gap: 12px; margin: 0 0 4px;
+  font-family: var(--font-mono); font-weight: 500; font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--tc);
+}
+.wf-sec__t::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, color-mix(in srgb, var(--tc) 40%, transparent), transparent); }
+.wf-work {
+  display: block; width: 100%; padding: 0; border: 0; background: #0b0b12; cursor: zoom-in;
+  border-radius: 8px; overflow: hidden;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), 0 0 0 1px color-mix(in srgb, var(--tc) 12%, transparent);
+  transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease);
+}
+.wf-work img { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
+.wf-work:hover, .wf-work:focus-visible {
+  transform: translateY(-3px); outline: none;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5), 0 0 0 1px color-mix(in srgb, var(--tc) 60%, transparent), 0 0 30px color-mix(in srgb, var(--tc) 30%, transparent);
+}
+.wf-panel__note { margin: 28px 0 6px; text-align: center; font-size: 12px; letter-spacing: 0.05em; color: var(--ice-dim); }
+.wf-panel__soon { margin: 30px 0; font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.06em; line-height: 1.8; color: var(--ice-dim); }
+
+/* a catalogue (Naturitik Care): only the packaging spreads, stacked straight
+   on the panel with no backdrop of their own */
+.nc { display: flex; flex-direction: column; gap: 12px; margin-top: 26px; }
+
+/* ---------- folders (Tessarakt): three coloured folders, one above the other,
+   each with its own tab (staggered like a filing pile); a folder opens to its
+   project ---------- */
+.fd-stack { margin-top: 30px; display: flex; flex-direction: column; gap: 26px; }
+.fd {
+  --fc: #ff8a3d;
+  position: relative; border-radius: 4px 14px 14px 14px; isolation: isolate;
+  /* a vivid, lit folder front; once open, the part behind the work settles darker */
+  background:
+    radial-gradient(120% 140px at 0% 0%, color-mix(in srgb, var(--fc) 55%, transparent), transparent 70%),
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--fc) 42%, #120c1e) 0,
+      color-mix(in srgb, var(--fc) 26%, #0d0f1f) 86px,
+      color-mix(in srgb, var(--fc) 12%, #0b1020) 150px,
+      color-mix(in srgb, var(--fc) 10%, #0b1020) 100%);
+  border: 1.5px solid color-mix(in srgb, var(--fc) 75%, white 22%);
+  box-shadow:
+    0 14px 34px rgba(0, 0, 0, 0.45),
+    0 0 36px color-mix(in srgb, var(--fc) 28%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transition: box-shadow 0.4s var(--ease), transform 0.4s var(--ease);
+}
+/* a soft gloss along the top edge of the folder */
+.fd::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 46px; pointer-events: none; z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), transparent);
+}
+/* the folder's tab, on top; each folder's sits a little further along */
+.fd::before {
+  content: ""; position: absolute; bottom: 100%; height: 20px; width: 30%;
+  left: 0; margin-bottom: -1.5px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--fc) 78%, white 6%), color-mix(in srgb, var(--fc) 45%, #120c1e));
+  border: 1.5px solid color-mix(in srgb, var(--fc) 75%, white 22%); border-bottom: 0;
+  border-radius: 10px 14px 0 0;
+  box-shadow: 0 -6px 18px color-mix(in srgb, var(--fc) 25%, transparent);
+}
+/* tabs alternate: far left, far right, far left… (the corner under the tab is square) */
+.fd:nth-child(even)::before { left: auto; right: 0; border-radius: 14px 10px 0 0; }
+.fd:nth-child(even) { border-radius: 14px 4px 14px 14px; }
+.fd:not(.fd--empty):hover {
+  transform: translateY(-3px);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.5), 0 0 56px color-mix(in srgb, var(--fc) 45%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.fd__tab {
+  width: 100%; display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto auto; column-gap: 16px; row-gap: 5px;
+  align-items: center; text-align: left;
+  padding: 20px 22px; background: none; border: 0; cursor: pointer; color: inherit; font: inherit;
+}
+.fd__tab:focus-visible { outline: 2px solid var(--fc); outline-offset: -4px; border-radius: 12px; }
+/* the folder number: a lit badge in the folder's colour */
+.fd__num {
+  grid-row: 1 / 3; min-width: 48px; height: 48px; padding: 0 8px; border-radius: 12px;
+  display: grid; place-items: center;
+  font-family: var(--font-mono); font-weight: 700; font-size: 20px; color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--fc) 70%, white 30%), var(--fc));
+  box-shadow: 0 0 22px color-mix(in srgb, var(--fc) 60%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.fd__name { font-family: var(--font-mono); font-weight: 600; font-size: 17px; letter-spacing: 0.02em; line-height: 1.35; color: #fff; }
+.fd__meta { grid-column: 2; font-size: 10.5px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--fa); }
+.fd__chev {
+  grid-column: 3; grid-row: 1 / 3; width: 34px; height: 34px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 20px; font-weight: 600; color: #fff;
+  background: var(--fc); box-shadow: 0 0 18px color-mix(in srgb, var(--fc) 55%, transparent);
+  transition: transform 0.4s var(--ease);
+}
+.fd.open .fd__chev { transform: rotate(45deg); }
+.fd--empty .fd__tab { cursor: default; }
+.fd--empty .fd__chev { background: transparent; box-shadow: none; border: 1.5px dashed color-mix(in srgb, var(--fc) 70%, transparent); }
+/* the folder still waiting for a project is a touch quieter */
+.fd--empty:not(.fd--named) { opacity: 0.82; }
+.fd--empty:not(.fd--named) .fd__name { color: color-mix(in srgb, var(--fc) 35%, white); }
+
+/* opening: the folder's body unfolds */
+.fd__body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.6s var(--ease); }
+.fd.open .fd__body { grid-template-rows: 1fr; }
+.fd--snap .fd__body { transition: none; }
+.fd__inner { min-height: 0; overflow: hidden; padding: 0 22px; }
+.fd.open .fd__inner { padding-bottom: 24px; }
+.fd__intro {
+  margin: 0 0 6px; padding-top: 16px; border-top: 1px solid color-mix(in srgb, var(--fc) 30%, transparent);
+  font-size: 13px; line-height: 1.75; color: rgba(255, 255, 255, 0.88); text-align: justify; text-align-last: left;
+}
+.fd__intro b { color: var(--fa); font-weight: 600; }
+
+/* each folder's text keeps to its own colours: white plus one accent (--fa);
+   a day can bring its own accent (--da) */
+.fd { --fa: #ffcf8f; }
+.fd-day { --da: var(--fa); margin-top: 26px; }
+.fd-day__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 14px; margin-bottom: 4px; }
+.fd-day__label {
+  padding: 4px 10px; border-radius: 999px; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: #fff; font-weight: 600;
+  background: color-mix(in srgb, var(--da) 30%, transparent); border: 1px solid var(--da);
+}
+.fd-day__name { margin: 0; font-family: var(--font-mono); font-weight: 600; font-size: 17px; letter-spacing: 0.02em; line-height: 1.35; color: var(--da); }
+.fd-day__line { font-size: 11px; letter-spacing: 0.08em; color: rgba(255, 255, 255, 0.72); }
+.fd-group { margin-top: 18px; }
+/* section titles above the creatives: the accent, unless the folder sets its own (--la) */
+.fd-group .wf-sec__t { margin-bottom: 10px; color: var(--la, var(--da)); }
+.fd-group .wf-sec__t::after { background: linear-gradient(90deg, color-mix(in srgb, var(--la, var(--da)) 45%, transparent), transparent); }
+.fd-row { display: flex; gap: 12px; margin-bottom: 12px; }
+.fd .wf-work.fd-img { width: auto; min-width: 0; border-radius: 8px; }
+.fd-img img { width: 100%; height: 100%; object-fit: cover; }
+/* the project's credits, closing the folder */
+.fd-credits {
+  margin: 30px 0 0; padding-top: 18px;
+  border-top: 1px solid color-mix(in srgb, var(--fc) 30%, transparent);
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+}
+.fd-credits div { display: flex; flex-direction: column; gap: 8px; }
+.fd-credits dt { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--fa); }
+.fd-credits dd { margin: 0; font-family: var(--font-mono); font-weight: 600; font-size: 14px; line-height: 1.5; color: #fff; }
+@media (max-width: 760px) and (orientation: portrait) { .fd-credits { grid-template-columns: 1fr; } }
+
+/* a highlighted key visual: a glowing frame in its own sunset orange and sky
+   blue, a soft halo, and a slow sheen of light crossing it */
+.fd .wf-work.fd-img--hero {
+  position: relative; padding: 3px; border-radius: 12px; isolation: isolate;
+  background: linear-gradient(120deg, #ff7a2e, #ffc27a 35%, #7fa6d8 65%, #2b4c86);
+  box-shadow: 0 0 0 1px rgba(255, 190, 120, 0.25), 0 18px 50px rgba(0, 0, 0, 0.5),
+              0 0 60px rgba(255, 138, 61, 0.35), 0 0 120px rgba(127, 166, 216, 0.18);
+}
+.fd-img--hero img { border-radius: 9px; }
+.fd-img--hero::after {
+  content: ""; position: absolute; inset: 3px; border-radius: 9px; pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.22) 50%, transparent 65%);
+  background-size: 250% 100%; background-position: 150% 0;
+  animation: fdSheen 6s ease-in-out 1s infinite;
+}
+@keyframes fdSheen { 0%, 60% { background-position: 150% 0; } 100% { background-position: -100% 0; } }
+.fd .wf-work.fd-img--hero:hover, .fd .wf-work.fd-img--hero:focus-visible {
+  transform: translateY(-4px) scale(1.01);
+  box-shadow: 0 0 0 1px rgba(255, 190, 120, 0.5), 0 24px 60px rgba(0, 0, 0, 0.55),
+              0 0 80px rgba(255, 138, 61, 0.5), 0 0 140px rgba(127, 166, 216, 0.25);
+}
+.fd-group:has(.fd-img--hero) { margin-bottom: 18px; }
+@media (prefers-reduced-motion: reduce) { .fd-img--hero::after { animation: none; } }
+
+/* cut-out mockups: nothing behind them, they float straight on the folder */
+.fd .wf-work.fd-img--cut { background: transparent; box-shadow: none; border-radius: 0; overflow: visible; }
+.fd-img--cut img { object-fit: contain; }
+.fd .wf-work.fd-img--cut:hover, .fd .wf-work.fd-img--cut:focus-visible {
+  box-shadow: none; transform: translateY(-4px); filter: drop-shadow(0 0 22px color-mix(in srgb, var(--fc) 35%, transparent));
+}
+/* a cut-out on its own row stays a comfortable size, centred */
+.fd-row:has(> .fd-img--cut:only-child) { justify-content: center; }
+.fd-row > .fd-img--cut:only-child { flex: 0 0 72% !important; }
+
+@media (max-width: 760px) and (orientation: portrait) {
+  .fd-row { flex-wrap: wrap; }
+  .fd-row .fd-img { flex-basis: 40% !important; }
+}
+
+/* the up-close view: plain type for the counter here too */
+.wf .il-lb__count { font-family: var(--font-mono); font-weight: 500; font-size: 12px; letter-spacing: 0.14em; }
+
+/* the up-close view sits above the panel */
+.wf .il-lightbox { z-index: 15; }
+
+@media (max-width: 760px) and (orientation: portrait) {
+  .wf-panel { top: 46vh; bottom: 12px; left: 12px; right: 12px; width: auto; transform: translateY(40px); }
+  .wf-panel__body { padding: 14px 16px 24px; }
+  .wf-panel__intro { text-align: left; hyphens: manual; }
+  .wfcard { width: auto; left: 12px !important; right: 12px; top: auto !important; bottom: 70px; transform: translateY(10px); }
+  .wfcard.show { transform: none; }
+}
+
+/* phones turned sideways: the desktop layout, with type sized for the short screen */
+@media (max-height: 500px) and (orientation: landscape) {
+  .wf-panel { top: calc(var(--gutter) + 40px); bottom: calc(var(--gutter) + 30px); }
+  .wf-panel__back { margin-top: 12px; padding: 5px 10px; }
+  .wf-panel__body { padding: 12px 20px 22px; }
+  .wf-panel__t { font-size: 18px; margin-bottom: 10px; }
+  .wf-panel__intro { font-size: 11.5px; line-height: 1.65; }
+  .wfcard { width: min(280px, 40vw); padding: 12px 14px; }
+  .wfcard__t { font-size: 14px; }
+  .wfcard__l { font-size: 11.5px; }
+}

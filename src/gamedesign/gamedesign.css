@@ -1,0 +1,116 @@
+/* ============================================================
+   Game Design — The Larvas. The page borrows the game's own UI:
+   glowing grassy signs, chunky yellow arrow buttons, a glossy
+   "Press Any Button" pill, and a strip of grass with larvas.
+   ============================================================ */
+
+/* ---------- the title: one of the game's glowing signs ---------- */
+.gd-head { top: calc(var(--gutter) - 6px); }
+.gd-sign {
+  position: relative; display: inline-block; margin: 0; cursor: default;
+  padding: 10px 30px 9px;
+  font-family: "Anton", "Oswald", Impact, sans-serif; font-weight: 400;
+  font-size: clamp(20px, 2.1vw, 30px); letter-spacing: 0.02em; line-height: 1;
+  color: #5b5a12;
+  background: linear-gradient(180deg, #fbf7c9 0%, #efe59a 55%, #d9cc6e 100%);
+  border: 3px solid #8f8a2c; border-radius: 16px;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.7), inset 0 -3px 0 rgba(120, 110, 30, 0.35),
+              0 0 40px rgba(255, 236, 150, 0.45), 0 0 90px rgba(255, 220, 120, 0.2);
+  transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.gd-sign:hover { transform: rotate(-2deg) scale(1.04); }
+/* grass tufts hugging both ends of the sign */
+.gd-sign::before, .gd-sign::after {
+  content: ""; position: absolute; bottom: -6px; width: 38px; height: 34px; pointer-events: none;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 34'><g stroke='%23173a12' stroke-width='1.3' stroke-linejoin='round'><path d='M2 34 Q6 14 4 2 Q10 16 10 34Z' fill='%234f9a2f'/><path d='M8 34 Q14 10 20 0 Q16 18 17 34Z' fill='%2366b83a'/><path d='M15 34 Q20 16 30 6 Q24 20 24 34Z' fill='%234f9a2f'/><path d='M22 34 Q30 18 38 12 Q30 24 31 34Z' fill='%2378c94a'/><path d='M28 34 Q34 24 40 22 Q35 28 36 34Z' fill='%234f9a2f'/></g></svg>") no-repeat bottom / contain;
+}
+.gd-sign::before { left: -16px; }
+.gd-sign::after { right: -16px; transform: scaleX(-1); }
+.gd-sign span { position: relative; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6); }
+
+/* ---------- back: a chunky yellow arrow button (like SPEAK / HIDE) ---------- */
+.gd .gd-btn {
+  margin: 0; border-radius: 0; -webkit-backdrop-filter: none; backdrop-filter: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 10px 26px 10px 34px;
+  font-family: "Anton", "Oswald", Impact, sans-serif; font-size: 17px; letter-spacing: 0.04em; text-transform: uppercase;
+  color: #3b2508; text-decoration: none;
+  background: linear-gradient(180deg, #ffd66b 0%, #ffb52e 60%, #f29a17 100%);
+  clip-path: polygon(18px 0, 100% 0, calc(100% - 8px) 50%, 100% 100%, 18px 100%, 0 50%);
+  filter: drop-shadow(0 3px 0 #a35a0a) drop-shadow(0 0 14px rgba(255, 180, 60, 0.35));
+  transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1), filter 0.25s;
+}
+.gd .gd-btn:hover, .gd .gd-btn:focus-visible { transform: translateX(-3px) scale(1.06); outline: none;
+  filter: drop-shadow(0 3px 0 #a35a0a) drop-shadow(0 0 22px rgba(255, 190, 70, 0.6)); }
+.gd .gd-btn:active { transform: translateY(2px); filter: drop-shadow(0 1px 0 #a35a0a); }
+
+/* ---------- hint: the glossy "Press Any Button" pill ---------- */
+.gd .gd-pill {
+  margin: 0; -webkit-backdrop-filter: none; backdrop-filter: none;
+  font-family: "Anton", "Oswald", Impact, sans-serif; font-size: 15px; letter-spacing: 0.03em; text-transform: none;
+  color: #ffd24a; padding: 8px 20px; border-radius: 999px;
+  background: linear-gradient(180deg, #5d5d62 0%, #2b2b30 55%, #1c1c20 100%);
+  border: 2px solid #8a8a90;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.25), 0 4px 14px rgba(0, 0, 0, 0.5);
+  animation: gdPulse 2.6s ease-in-out infinite;
+}
+@keyframes gdPulse { 0%, 100% { box-shadow: inset 0 2px 0 rgba(255,255,255,0.25), 0 4px 14px rgba(0,0,0,0.5); }
+  50% { box-shadow: inset 0 2px 0 rgba(255,255,255,0.25), 0 4px 14px rgba(0,0,0,0.5), 0 0 22px rgba(255, 210, 74, 0.35); } }
+
+/* level tags on the environment panels (glossy game pills) */
+.gd-tag {
+  position: absolute; z-index: 2; pointer-events: none; white-space: nowrap;
+  font-family: "Anton", "Oswald", Impact, sans-serif; font-size: clamp(9px, 1.05vw, 15px); letter-spacing: 0.03em;
+  color: #ffd24a; padding: 0.35em 0.95em; border-radius: 999px;
+  background: linear-gradient(180deg, rgba(93, 93, 98, 0.92) 0%, rgba(43, 43, 48, 0.92) 55%, rgba(28, 28, 32, 0.92) 100%);
+  border: 2px solid rgba(138, 138, 144, 0.9);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.22), 0 3px 10px rgba(0, 0, 0, 0.45);
+  opacity: 0; transform: translateY(-6px) scale(0.9); transform-origin: 0 0;
+  transition: opacity 0.5s var(--ease) var(--td), transform 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) var(--td);
+}
+.il-art.in .gd-tag { opacity: 1; transform: none; }
+
+/* sit the bottom HUD above the grass strip */
+.gd .xp-hud--bl, .gd .xp-hud--br { bottom: calc(var(--gutter) + 26px); }
+.gd .xp-beat { bottom: calc(var(--gutter) + 22px); }
+.gd .il-stage { padding-bottom: calc(var(--gutter) + 140px); }
+.gd .il-note { color: var(--ice-dim); }
+
+/* ---------- the ground: grass + larvas ---------- */
+.gd-ground {
+  position: fixed; left: 0; right: 0; bottom: 0; height: 64px; z-index: 7; pointer-events: none;
+  opacity: 0; transform: translateY(20px); transition: opacity 1.2s var(--ease) 0.5s, transform 1.2s var(--ease) 0.5s;
+}
+.ready .gd-ground { opacity: 1; transform: none; }
+.gd-ground::before { /* soft dark earth under the blades */
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 26px;
+  background: linear-gradient(180deg, rgba(8, 14, 10, 0) 0%, #0a120c 70%);
+}
+.gd-grass { position: absolute; left: -2%; width: 104%; bottom: 0; height: 56px; transform-origin: 50% 100%; }
+.gd-grass--back { opacity: 0.7; height: 62px; animation: gdSway 6s ease-in-out infinite; }
+.gd-grass--front { animation: gdSway 4.5s ease-in-out -1.2s infinite reverse; }
+@keyframes gdSway { 0%, 100% { transform: skewX(-3deg); } 50% { transform: skewX(3deg); } }
+
+.gd-larva {
+  position: absolute; left: 0; bottom: 6px; padding: 0; border: 0; background: none; cursor: pointer;
+  pointer-events: auto; will-change: transform;
+}
+.gd-larva__body { display: block; transform-origin: 50% 100%; }
+.gd-larva__svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 0 6px rgba(255, 236, 190, 0.25)); }
+/* crawling: Vibug squashes and stretches, Meemo arches and flattens */
+.gd-larva--vibug .gd-larva__body { animation: gdSquish 0.9s ease-in-out infinite; }
+.gd-larva--meemo .gd-larva__body { animation: gdInch 1.3s ease-in-out infinite; }
+.gd-larva.rest .gd-larva__body { animation-play-state: paused; }
+@keyframes gdSquish { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.1, 0.88); } }
+@keyframes gdInch { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(0.82, 1.22); } }
+.gd-larva.hop .gd-larva__body { animation: gdHop 0.55s cubic-bezier(0.3, 1.4, 0.5, 1); }
+@keyframes gdHop { 0% { transform: translateY(0) scale(1.15, 0.8); } 40% { transform: translateY(-34px) scale(0.9, 1.15); }
+  75% { transform: translateY(0) scale(1.12, 0.85); } 100% { transform: translateY(0) scale(1, 1); } }
+
+@media (max-width: 760px) and (orientation: portrait) {
+  .gd .xp-hud--br { display: none; }
+  .gd-sign { font-size: 18px; padding: 8px 20px 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gd-grass, .gd-larva__body, .gd .gd-pill { animation: none !important; }
+}

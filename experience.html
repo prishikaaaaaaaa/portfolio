@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#050a16" />
+    <title>Work Experience — Prishika Anikesh</title>
+    <meta name="description" content="A treasure map of Prishika's work experience." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=IM+Fell+English:ital@0;1&family=Pirata+One&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="xp">
+    <!-- night sky + fireflies (canvas) -->
+    <canvas id="sky" aria-hidden="true"></canvas>
+
+    <!-- HUD -->
+    <header class="xp-hud xp-hud--tl">
+      <h1 class="xp-mark xp-mark--warm">WORK EXPERIENCE</h1>
+    </header>
+    <a class="xp-hud xp-hud--bl xp-back" href="./" id="back">
+      <span class="arrow">←</span> Back to the passage
+    </a>
+    <div class="xp-hud xp-hud--br xp-hint">Hover or tap an <b>✕</b> to read the log</div>
+
+    <!-- the treasure map -->
+    <main class="xp-stage">
+      <div class="xp-map" id="map">
+        <!-- SVG map + marks are drawn by experience.js -->
+      </div>
+    </main>
+
+    <!-- arrival fade (warm, matching the click-through from the bubble) -->
+    <div class="xp-veil" id="veil" aria-hidden="true"></div>
+
+    <script type="module" src="/src/experience/experience.js"></script>
+  </body>
+</html>

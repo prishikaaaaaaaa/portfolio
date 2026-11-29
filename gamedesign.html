@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#050a16" />
+    <title>Game Design — The Larvas — Prishika Anikesh</title>
+    <meta name="description" content="The Larvas: a game design personal project by Prishika." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=Press+Start+2P&family=Anton&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="xp il ux gd">
+    <!-- night sky + fireflies (canvas) -->
+    <canvas id="sky" aria-hidden="true"></canvas>
+
+    <!-- HUD: the title as one of the game's own glowing signs -->
+    <header class="xp-hud xp-hud--tl gd-head">
+      <h1 class="gd-sign"><span>GAME DESIGN</span></h1>
+    </header>
+    <a class="xp-hud xp-hud--bl gd-btn" href="./" id="back" aria-label="Back to the passage">
+      <span>BACK</span>
+    </a>
+    <div class="xp-hud xp-hud--br gd-pill">Click a panel to zoom</div>
+
+    <!-- The Larvas case study, in the same order as on Behance (filled by gamedesign.js) -->
+    <main class="il-stage">
+      <div class="ux-study" id="study"></div>
+      <p class="il-note">All content in this section is my original work, created independently.</p>
+    </main>
+
+    <!-- a strip of swaying grass along the bottom, with larvas crawling through it -->
+    <div class="gd-ground" id="ground" aria-hidden="true"></div>
+
+    <!-- up-close view -->
+    <div class="il-lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Panel" hidden>
+      <button class="il-lb__btn il-lb__prev" id="lb-prev" aria-label="Previous panel">←</button>
+      <img class="il-lb__img" id="lb-img" alt="" />
+      <button class="il-lb__btn il-lb__next" id="lb-next" aria-label="Next panel">→</button>
+      <div class="il-lb__count" id="lb-count"></div>
+      <button class="il-lb__close" id="lb-close" aria-label="Close">Close ✕</button>
+    </div>
+
+    <!-- arrival fade (warm, matching the click-through from the bubble) -->
+    <div class="xp-veil" id="veil" aria-hidden="true"></div>
+
+    <script type="module" src="/src/gamedesign/gamedesign.js"></script>
+  </body>
+</html>

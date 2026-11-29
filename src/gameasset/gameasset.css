@@ -1,0 +1,96 @@
+/* ============================================================
+   Game Assets — renders, turntable clips and the prop boards.
+   Builds on the Illustrations page (stage, boards, tiles, up-close).
+   ============================================================ */
+
+/* the two renders keep Behance's rounded card corners */
+.ga-render { border-radius: 1.98% / 3.47%; }
+
+/* the turntable clips: cropped to the rounded card inside the video (the
+   clip's own black border is dropped, so the card floats like the renders).
+   The card spans 110–1809 × 73–1006 of the 1920 × 1080 frame. */
+.ga-clip {
+  position: relative; width: 88.5%; align-self: center; aspect-ratio: 1700 / 934; cursor: default;
+  border-radius: 1.9% / 3.4%; background: #0b0b12;
+}
+.ga-clip video {
+  position: absolute; display: block;
+  width: 112.94%; height: 115.63%; left: -6.47%; top: -7.816%;
+}
+.ga-clip.in:hover { transform: none; }
+
+/* the props: three to a row, with the same generous space between every row */
+.ga-props {
+  width: min(1080px, 100%); align-self: center;
+  margin-top: clamp(40px, 6vw, 90px);
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  column-gap: clamp(20px, 4vw, 64px); row-gap: clamp(56px, 8vw, 120px);
+}
+.ga-props .il-art { position: relative; width: 100%; aspect-ratio: 1 / 1; }
+
+/* the props, lifted off their black: no card, they float in the sky */
+.ga-cut {
+  overflow: visible; border-radius: 0; box-shadow: none; background: transparent;
+  filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.5));
+  transition:
+    opacity 0.9s var(--ease) var(--d), transform 0.9s var(--ease) var(--d),
+    filter 0.45s var(--ease);
+}
+.ga-cut img { object-fit: contain; animation: gaBob 5s ease-in-out var(--bob, 0s) infinite; }
+@keyframes gaBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+.ga-cut.in:hover, .ga-cut.in:focus-visible {
+  transform: translateY(-8px) scale(1.06); box-shadow: none;
+  filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 22px rgba(255, 178, 102, 0.55));
+}
+
+/* no "09 [ GAME ASSETS ]" label on this page */
+.ga .xp-beat { display: none; }
+/* the closing line sits well below the last row of props */
+.ga .il-note { margin-top: 15vh; }
+
+/* the 3D props are drawn on one canvas over the page, into each tile's box;
+   once a model is in, the tile's painted image steps aside */
+.ga-3d { position: fixed; left: 0; top: 0; z-index: 3; pointer-events: none; }
+.ga-3d--top { z-index: 16; } /* above the up-close view while it shows a prop */
+
+/* up close: the 3D stage takes the picture's place */
+.lb-3d .il-lb__img { display: none; }
+.ga-lb-stage {
+  position: relative; width: min(72vw, 64vh); aspect-ratio: 1 / 1; margin-bottom: 4vh;
+  cursor: grab; touch-action: none;
+  background: radial-gradient(closest-side, rgba(255, 190, 110, 0.16), rgba(255, 170, 90, 0.04) 60%, transparent);
+}
+.ga-lb-stage:active { cursor: grabbing; }
+.ga-lb-stage[hidden] { display: none; }
+.ga-lb-hint {
+  /* just below the model's drawing area (the stage + 10% room to turn) */
+  position: absolute; left: 50%; top: calc(110% + 14px); transform: translateX(-50%); white-space: nowrap;
+  font-family: var(--font-mono); font-size: var(--hud-fs); letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--ice-dim); pointer-events: none;
+}
+.ga-cut.is-3d { filter: none; cursor: ew-resize; }
+.ga-cut.is-3d img { opacity: 0; transition: opacity 0.4s var(--ease); }
+/* a warm pool of light behind a prop while you turn it */
+.ga-cut::before {
+  content: ""; position: absolute; inset: -6%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 190, 110, 0.28), rgba(255, 170, 90, 0.08) 60%, transparent);
+  opacity: 0; transform: scale(0.85); transition: opacity 0.45s var(--ease), transform 0.6s var(--ease);
+}
+.ga-cut.in:hover::before, .ga-cut.in:focus-visible::before { opacity: 1; transform: none; }
+.ga-cut.is-3d.in:hover, .ga-cut.is-3d.in:focus-visible { transform: scale(1.04); filter: none; }
+
+/* up close, a lifted prop sits on the dark blur without a card */
+.ga .il-lb__img {
+  background: transparent; box-shadow: none; border-radius: 12px;
+  filter: drop-shadow(0 22px 40px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 40px rgba(255, 178, 102, 0.22));
+}
+
+@media (max-width: 760px) and (orientation: portrait) {
+  .ga-props { grid-template-columns: repeat(2, 1fr); column-gap: 14px; row-gap: 44px; }
+  .ga-lb-stage { width: 92vw; }
+  .il-board.ga-solo { display: block; aspect-ratio: auto; }
+  .il-board.ga-solo .il-art { position: relative; width: 100% !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ga-cut img { animation: none; }
+}
