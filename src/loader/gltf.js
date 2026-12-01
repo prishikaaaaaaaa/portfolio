@@ -1,6 +1,7 @@
 // One GLTFLoader for the whole site that can read the compressed models:
 // their shapes are Draco-compressed (decoded by the small WebAssembly decoder
-// in public/draco/) and their textures are WebP. Use this everywhere instead
+// in public/draco/) and their textures are JPEG (never WebP: iPhone Safari
+// renders WebP-textured models black / blown-out). Use this everywhere instead
 // of importing three's GLTFLoader directly.
 import { GLTFLoader as BaseGLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
